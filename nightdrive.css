@@ -6,3 +6,26 @@
 .nd-face b{font:400 clamp(5rem,12vw,8rem)/.9 var(--poster);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nd-face small{font:400 1.4rem/1 var(--poster);letter-spacing:.08em;color:var(--fg);text-transform:uppercase}
 .nd-artist{margin:0;font:700 .95rem/1 var(--display);color:var(--pink);letter-spacing:.02em}
+
+/* Next RMP show banner, top of the page */
+.nd-banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;max-width:1180px;margin:14px auto 0;width:calc(100% - 32px);padding:10px 12px 10px 10px;border-radius:18px;text-decoration:none;color:var(--fg);
+  border:1px solid transparent;background:linear-gradient(100deg,#ff8a3d26,#ff4fa31f 45%,#a875ff24) padding-box,#0b0916 padding-box,var(--grad) border-box;box-shadow:0 0 40px -6px #ff4fa366;position:relative;z-index:2;transition:box-shadow .2s,transform .2s}
+.nd-banner:hover,.nd-banner:focus-visible{box-shadow:0 0 56px -4px #ff4fa3aa;transform:translateY(-1px)}
+.ndb-art{width:84px;height:84px;border-radius:12px;overflow:hidden;flex:none;display:grid;place-content:center;text-align:center;background:linear-gradient(180deg,#ffc46b,#ff8a3d 34%,#ff4fa3 68%,#a875ff);color:#04030a;line-height:.9}
+.ndb-art img{width:100%;height:100%;object-fit:cover;display:block}
+.ndb-art b{font:400 2.6rem/.9 var(--poster)}
+.ndb-art small{font:400 1rem/1 var(--poster)}
+.ndb-text{display:grid;gap:3px;min-width:0}
+.ndb-kick{display:flex;align-items:center;gap:8px;font:700 .85rem/1.2 var(--display);color:#c9c4e0}
+.ndb-when{padding:2px 9px;border-radius:99px;background:var(--grad);color:#12060a;font:400 .8rem/1.4 var(--poster);letter-spacing:.04em}
+.ndb-title{font:400 clamp(1.5rem,3vw,2.2rem)/1.02 var(--poster);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ndb-meta{color:#c9c4e0;font-size:.92rem}
+.ndb-btn{white-space:nowrap}
+@media (max-width:640px){
+  .nd-banner{grid-template-columns:64px minmax(0,1fr);gap:12px;margin-top:10px;width:calc(100% - 24px)}
+  .ndb-art{width:64px;height:64px}
+  .ndb-art b{font-size:2rem}
+  .ndb-title{white-space:normal;font-size:1.35rem}
+  .ndb-btn{grid-column:1/-1;justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){.nd-banner:hover{transform:none}}

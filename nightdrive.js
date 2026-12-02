@@ -55,6 +55,32 @@
     return li;
   }
 
+  // Banner at the top of the page for the next RMP show, linking to its Nightdrive tickets.
+  function banner(s) {
+    if (document.getElementById("ndBanner")) return;
+    const start = new Date(s.startsAt), days = Math.round((new Date(start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+    const when = days <= 0 ? "Tonight" : days === 1 ? "Tomorrow" : days < 7 ? "This " + start.toLocaleDateString("en-US", { weekday: "long" }) : "In " + days + " days";
+    const left = s.capacity ? Math.max(0, s.capacity - (s.sold || 0)) : null;
+    const a = externalLink("", ticketHref(s), "nd-banner");
+    a.id = "ndBanner";
+    a.setAttribute("aria-label", "Next RMP show: " + s.title + ". Tickets on Nightdrive");
+    const art = el("span", "", "ndb-art");
+    const flyer = (s.photoURL && /^(https:\/\/|data:image\/)/.test(s.photoURL)) ? s.photoURL : (nd.flyers || {})[s.id];
+    if (flyer) addImage(art, flyer, "");
+    else art.append(el("b", String(start.getDate())), el("small", start.toLocaleDateString("en-US", { month: "short" })));
+    const text = el("span", "", "ndb-text");
+    const kick = el("span", "Next RMP show", "ndb-kick");
+    kick.append(el("span", when, "ndb-when"));
+    text.append(kick, el("span", s.title, "ndb-title"),
+      el("span", start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " at " + s.venue, "ndb-meta"));
+    const cta = el("span", left === 0 ? "Sold out, see details" : s.price ? "Get tickets, " + money(s.price) : "RSVP free", "btn ndb-btn");
+    a.append(art, text, cta);
+    const main = document.querySelector("main");
+    main.prepend(a);
+    const flash = $("flash");
+    if (flash) flash.hidden = true; // the banner replaces the small "Next show" link
+  }
+
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then(r => r.ok ? r.json() : Promise.reject(new Error("Nightdrive returned " + r.status)))
     .then(rows => {
@@ -64,6 +90,7 @@
         return out;
       }).filter(s => s.status !== "cancelled" && isRmpShow(s));
       if (!list.length) return;
+      banner(list[0]);
       const ul = $("showList"), cards = [...ul.children];
       const listed = typeof upcoming !== "undefined" ? upcoming : [];
       let added = 0;
@@ -83,7 +110,7 @@
         ul.append(card(s));
       });
       const next = list[0], flash = $("flash");
-      if (flash && (flash.hidden || (listed[0] && Date.parse(listed[0].starts) > Date.parse(next.startsAt)))) {
+      if (flash && !document.getElementById("ndBanner") && (flash.hidden || (listed[0] && Date.parse(listed[0].starts) > Date.parse(next.startsAt)))) {
         flash.textContent = "Next show: " + new Date(next.startsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + next.title + " →";
         flash.hidden = false;
       }
