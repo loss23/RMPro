@@ -41,7 +41,11 @@ window.RMP_CONFIG = {
     projectId: "nightdrive-9cf12",
     apiKey: "AIzaSyA3O1_rzVKrY0N0bnw54d0ntn3EZcJ_5wg",
     alsoShow: [],
-    artistIds: []
+    artistIds: [],
+    // Flyers for Nightdrive shows that don't have their own picture: Nightdrive show ID → image on this site.
+    flyers: {
+      "ZRFmMcx8RgmZxLQE4W07": "images/new-years-flyer.jpg"   // A New Year's Celebration - RMP
+    }
   },
   tracks: [
     // Played on the visualizer page only. MP3s you own the rights to or have permission to post.

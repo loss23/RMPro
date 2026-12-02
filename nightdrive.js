@@ -32,7 +32,8 @@
     const face = externalLink("", ticketHref(s), "flyer nd-flyer");
     face.setAttribute("aria-label", "Tickets for " + s.title + " on Nightdrive");
     const art = el("div", "", "nd-face");
-    if (s.photoURL && /^https:\/\//.test(s.photoURL)) { art.classList.add("has-photo"); addImage(art, s.photoURL, ""); }
+    const flyer = (s.photoURL && /^(https:\/\/|data:image\/)/.test(s.photoURL)) ? s.photoURL : (nd.flyers || {})[s.id];
+    if (flyer) { art.classList.add("has-photo"); addImage(art, flyer, "Flyer for " + s.title); }
     else art.append(el("small", start.toLocaleDateString("en-US", { weekday: "short" })), el("b", String(start.getDate())), el("small", start.toLocaleDateString("en-US", { month: "short" })));
     face.append(art, el("span", "Tickets on Nightdrive"));
     const info = el("div", "", "details"), tags = el("div", "", "tags"), actions = el("div", "", "actions");

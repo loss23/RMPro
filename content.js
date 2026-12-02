@@ -29,10 +29,12 @@ const collaborators=[{name:"RichGXTH",featured:true,handle:"@richgxth",url:"http
 {name:"big_body_music",handle:"@big_body_music",url:"https://www.instagram.com/big_body_music/",role:"",photo:"",mono:"BB"}];
 
 /* Upcoming shows. A show leaves the page on its own once "ends" has passed. */
-const shows=[{title:"A New Year's Celebration",date:"Friday, January 1, 2027",short:"Jan 1",time:"8 PM to 12 AM",
-starts:"2027-01-01T20:00:00-06:00",ends:"2027-01-02T00:00:00-06:00",venue:"Maggie Meyers Irish Pub",address:"1009 Henderson Rd NW, Huntsville, AL 35816",
-price:"$10 admission",deal:"Ladies get in free till 10 PM",note:"RMP presents, with performances from local artists.",
-flyer:"images/new-years-flyer.jpg",url:""}];
+const shows=[];
+/* Shows posted on Nightdrive by RMP artists are added automatically (see nightdrive.js and config.js),
+   so list a show here only if it isn't on Nightdrive. Example:
+   {title:"Show name",date:"Friday, January 1, 2027",short:"Jan 1",time:"8 PM to 12 AM",
+    starts:"2027-01-01T20:00:00-06:00",ends:"2027-01-02T00:00:00-06:00",venue:"Venue",address:"Street, City",
+    price:"$10 admission",deal:"",note:"",flyer:"images/flyer.jpg",url:""} */
 
 /* Past shows. guest is an optional special guest. Empty date, time, venue, address or photos are left out. Openers must match names in "artists". */
 const pastShows=[{headliner:"RichGXTH",guest:"Lil Tracy",place:"in Huntsville",date:"Wednesday, October 28, 2026",time:"7:00 PM",venue:"Von Braun Center, Mars Music Hall",address:"700 Monroe Street SW, Huntsville, AL 35801",openers:["CUDDiE","Michael Ville"],summary:"Michael Ville and CUDDiE opened and performed.",photos:[]}];
