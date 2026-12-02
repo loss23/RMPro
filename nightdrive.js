@@ -42,6 +42,7 @@
     const info = el("div", "", "details"), tags = el("div", "", "tags"), actions = el("div", "", "actions");
     const left = s.capacity ? Math.max(0, s.capacity - (s.sold || 0)) : null;
     tags.append(el("span", s.price ? money(s.price) + " ticket" : "Free with RSVP"));
+    if (s.ages === "18+" || s.ages === "21+") tags.append(el("span", s.ages === "21+" ? "21 and over" : "18 and over"));
     if (left === 0) tags.append(el("span", "Sold out"));
     else if (left != null && left <= Math.max(10, s.capacity * 0.1)) tags.append(el("span", left + " left"));
     if (left !== 0) actions.append(externalLink(s.price ? "Get tickets" : "RSVP free", ticketHref(s), "btn"));
@@ -72,7 +73,7 @@
     const kick = el("span", "Next RMP show", "ndb-kick");
     kick.append(el("span", when, "ndb-when"));
     text.append(kick, el("span", s.title, "ndb-title"),
-      el("span", start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " at " + s.venue, "ndb-meta"));
+      el("span", start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " at " + s.venue + (s.ages === "18+" || s.ages === "21+" ? ", " + s.ages : ""), "ndb-meta"));
     const cta = el("span", left === 0 ? "Sold out, see details" : s.price ? "Get tickets, " + money(s.price) : "RSVP free", "btn ndb-btn");
     a.append(art, text, cta);
     const main = document.querySelector("main");
