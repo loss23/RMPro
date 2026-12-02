@@ -1,0 +1,88 @@
+/* Shows from Nightdrive (https://loss23.github.io/Nightdrive/), RMP's ticketing app.
+   - Nightdrive shows posted by RMP or an RMP artist appear under "Upcoming shows" with a Get tickets button.
+   - A show already listed in content.js (same title on the same day) gets a Get tickets button pointing at
+     its Nightdrive page instead of a second card.
+   Settings are "nightdrive" in config.js. Runs after app.js and reuses its helpers (el, externalLink,
+   factList, countdown). If Nightdrive can't be reached, the shows from content.js stay as they are. */
+(function () {
+  const nd = (window.RMP_CONFIG || {}).nightdrive;
+  if (!nd || !nd.site || !nd.projectId) return;
+  const site = nd.site.replace(/\/?$/, "/");
+  const key = s => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  // Whose shows count as RMP shows: RMP itself, the artists in content.js, and any extra names in config.js.
+  const names = new Set(["RMP", "Remunerative Media Productions", ...(typeof artists !== "undefined" ? artists.map(a => a.name) : []), ...(nd.alsoShow || [])].map(key));
+  const ids = new Set(nd.artistIds || []);
+  const isRmpShow = s => nd.showAll || (ids.size ? ids.has(s.artistId) : names.has(key(s.artistName)));
+
+  const value = v => v == null ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue)
+    : "doubleValue" in v ? v.doubleValue : "timestampValue" in v ? v.timestampValue : "booleanValue" in v ? v.booleanValue : null;
+  const url = "https://firestore.googleapis.com/v1/projects/" + nd.projectId + "/databases/(default)/documents:runQuery" + (nd.apiKey ? "?key=" + encodeURIComponent(nd.apiKey) : "");
+  const body = { structuredQuery: {
+    from: [{ collectionId: "shows" }],
+    where: { fieldFilter: { field: { fieldPath: "startsAt" }, op: "GREATER_THAN_OR_EQUAL", value: { timestampValue: new Date(Date.now() - 4 * 3600e3).toISOString() } } },
+    orderBy: [{ field: { fieldPath: "startsAt" }, direction: "ASCENDING" }], limit: 200 } };
+
+  const money = c => c ? "$" + (c / 100).toFixed(2).replace(/\.00$/, "") : "Free";
+  const ticketHref = s => site + "#/show/" + s.id;
+  const sameShow = (a, b) => key(a.title) === key(b.title) && new Date(a.starts).toDateString() === new Date(b.startsAt).toDateString();
+
+  function card(s) {
+    const start = new Date(s.startsAt);
+    const li = el("li", "", "event nd-event");
+    const face = externalLink("", ticketHref(s), "flyer nd-flyer");
+    face.setAttribute("aria-label", "Tickets for " + s.title + " on Nightdrive");
+    const art = el("div", "", "nd-face");
+    if (s.photoURL && /^https:\/\//.test(s.photoURL)) { art.classList.add("has-photo"); addImage(art, s.photoURL, ""); }
+    else art.append(el("small", start.toLocaleDateString("en-US", { weekday: "short" })), el("b", String(start.getDate())), el("small", start.toLocaleDateString("en-US", { month: "short" })));
+    face.append(art, el("span", "Tickets on Nightdrive"));
+    const info = el("div", "", "details"), tags = el("div", "", "tags"), actions = el("div", "", "actions");
+    const left = s.capacity ? Math.max(0, s.capacity - (s.sold || 0)) : null;
+    tags.append(el("span", s.price ? money(s.price) + " ticket" : "Free with RSVP"));
+    if (left === 0) tags.append(el("span", "Sold out"));
+    else if (left != null && left <= Math.max(10, s.capacity * 0.1)) tags.append(el("span", left + " left"));
+    if (left !== 0) actions.append(externalLink(s.price ? "Get tickets" : "RSVP free", ticketHref(s), "btn"));
+    const where = [s.venue, s.address].filter(Boolean).join(", ");
+    actions.append(externalLink("Get directions", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(where), left === 0 ? "btn" : "btn ghost"));
+    info.append(el("p", s.artistName, "nd-artist"), el("h3", s.title));
+    if (s.desc) info.append(el("p", s.desc, "sub"));
+    info.append(countdown({ starts: start.toISOString(), ends: new Date(start.getTime() + 4 * 3600e3).toISOString() }));
+    info.append(factList([["When", start.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }), start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })], ["Where", s.venue, s.address]]), tags, actions);
+    li.append(face, info);
+    return li;
+  }
+
+  fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then(r => r.ok ? r.json() : Promise.reject(new Error("Nightdrive returned " + r.status)))
+    .then(rows => {
+      const list = rows.filter(r => r.document).map(r => {
+        const f = r.document.fields || {}, out = { id: r.document.name.split("/").pop() };
+        for (const k in f) out[k] = value(f[k]);
+        return out;
+      }).filter(s => s.status !== "cancelled" && isRmpShow(s));
+      if (!list.length) return;
+      const ul = $("showList"), cards = [...ul.children];
+      const listed = typeof upcoming !== "undefined" ? upcoming : [];
+      let added = 0;
+      list.forEach(s => {
+        const i = listed.findIndex(st => sameShow(st, s));
+        if (i >= 0 && cards[i]) {
+          // already on the page from content.js: point its tickets at Nightdrive
+          const actions = cards[i].querySelector(".actions");
+          if (actions && !actions.querySelector(".nd-tix")) {
+            actions.querySelector(".btn:not(.ghost)")?.classList.add("ghost");
+            const a = externalLink("Get tickets", ticketHref(s), "btn nd-tix");
+            actions.prepend(a);
+          }
+          return;
+        }
+        if (!added++) ul.querySelector("li.empty")?.remove();
+        ul.append(card(s));
+      });
+      const next = list[0], flash = $("flash");
+      if (flash && (flash.hidden || (listed[0] && Date.parse(listed[0].starts) > Date.parse(next.startsAt)))) {
+        flash.textContent = "Next show: " + new Date(next.startsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + next.title + " →";
+        flash.hidden = false;
+      }
+    })
+    .catch(err => console.info("Nightdrive shows unavailable:", err.message));
+})();

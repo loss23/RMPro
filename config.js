@@ -31,6 +31,18 @@ window.RMP_CONFIG = {
     { title: "DeeRob", link: "https://open.spotify.com/artist/34RJGeJC1CIjwByYzoyNDS" },
     { title: "E.A.Z.E", link: "https://open.spotify.com/user/31ecejq75otkhilzaaarksdwuwvu" }
   ],
+  // Nightdrive (RMP's ticketing app). Nightdrive shows posted under the name RMP, Remunerative Media Productions,
+  // or an artist name from content.js appear under "Upcoming shows" with a Get tickets button. A show that is also
+  // in content.js (same title, same day) just gets the Get tickets button.
+  // alsoShow: more Nightdrive names to include. artistIds: if set, ONLY shows from these Nightdrive account IDs are
+  // listed (stops anyone else from posting under an RMP name). apiKey is Nightdrive's public web key, safe to publish.
+  nightdrive: {
+    site: "https://loss23.github.io/Nightdrive/",
+    projectId: "nightdrive-9cf12",
+    apiKey: "AIzaSyA3O1_rzVKrY0N0bnw54d0ntn3EZcJ_5wg",
+    alsoShow: [],
+    artistIds: []
+  },
   tracks: [
     // Played on the visualizer page only. MP3s you own the rights to or have permission to post.
     { title: "ghxst", artist: "Apollyon", src: "music/ghxst.mp3" },
