@@ -12,10 +12,13 @@
   // Whose shows count as RMP shows: RMP itself, the artists in content.js, and any extra names in config.js.
   const names = new Set(["RMP", "Remunerative Media Productions", ...(typeof artists !== "undefined" ? artists.map(a => a.name) : []), ...(nd.alsoShow || [])].map(key));
   const ids = new Set(nd.artistIds || []);
-  const isRmpShow = s => nd.showAll || (ids.size ? ids.has(s.artistId) : names.has(key(s.artistName)));
+  // RMP shows: tagged with the RMP group by a Nightdrive admin, or matched by artist id or name
+  const isRmpShow = s => nd.showAll || (Array.isArray(s.groups) && s.groups.indexOf(nd.group || "rmp") > -1)
+    || (ids.size ? ids.has(s.artistId) : names.has(key(s.artistName)));
 
   const value = v => v == null ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue)
-    : "doubleValue" in v ? v.doubleValue : "timestampValue" in v ? v.timestampValue : "booleanValue" in v ? v.booleanValue : null;
+    : "doubleValue" in v ? v.doubleValue : "timestampValue" in v ? v.timestampValue : "booleanValue" in v ? v.booleanValue
+    : "arrayValue" in v ? (v.arrayValue.values || []).map(value) : null;
   const url = "https://firestore.googleapis.com/v1/projects/" + nd.projectId + "/databases/(default)/documents:runQuery" + (nd.apiKey ? "?key=" + encodeURIComponent(nd.apiKey) : "");
   const body = { structuredQuery: {
     from: [{ collectionId: "shows" }],
