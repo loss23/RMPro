@@ -29,7 +29,8 @@ window.RMP_CONFIG = {
     { title: "Apollyon", link: "https://open.spotify.com/artist/0hqT1Z7A2PFdiE7Hu8Tqpt" },
     { title: "Michael Ville", link: "https://open.spotify.com/artist/5wnL8RsFqPUj7MmhVpn0kH" },
     { title: "DeeRob", link: "https://open.spotify.com/artist/34RJGeJC1CIjwByYzoyNDS" },
-    { title: "E.A.Z.E", link: "https://open.spotify.com/user/31ecejq75otkhilzaaarksdwuwvu" }
+    { title: "E.A.Z.E", link: "https://open.spotify.com/user/31ecejq75otkhilzaaarksdwuwvu" },
+    { title: "Samsei", link: "https://open.spotify.com/artist/1HVn6Ltn7IPipfXxocPVSC" }
   ],
   // Nightdrive (RMP's ticketing app). Nightdrive shows posted under the name RMP, Remunerative Media Productions,
   // or an artist name from content.js appear under "Upcoming shows" with a Get tickets button. A show that is also
