@@ -39,4 +39,5 @@ const shows=[];
     price:"$10 admission",deal:"",note:"",flyer:"images/flyer.jpg",url:""} */
 
 /* Past shows. guest is an optional special guest. Empty date, time, venue, address or photos are left out. Openers must match names in "artists". */
-const pastShows=[{headliner:"RichGXTH",guest:"Lil Tracy",place:"in Huntsville",date:"Wednesday, October 28, 2026",time:"7:00 PM",venue:"Von Braun Center, Mars Music Hall",address:"700 Monroe Street SW, Huntsville, AL 35801",openers:["CUDDiE","Michael Ville"],summary:"Michael Ville and CUDDiE opened and performed.",photos:[]}];
+const pastShows=[{headliner:"RichGXTH",guest:"Lil Tracy",place:"in Huntsville",date:"Wednesday, October 28, 2026",time:"7:00 PM",venue:"Von Braun Center, Mars Music Hall",address:"700 Monroe Street SW, Huntsville, AL 35801",openers:["CUDDiE","Michael Ville"],summary:"Michael Ville and CUDDiE opened and performed.",photos:[]},
+{headliner:"Independent Inside Out",place:"in Huntsville",date:"Saturday, September 20, 2025",time:"5:15 PM (doors 4:30 PM)",venue:"Black Umbrella Studios",address:"",openers:["E.A.Z.E","Samsei","CUDDiE"],summary:"RMP’s creative business showcase for artists, media and motivation: live performances, interviews and talks on building independently, with E.A.Z.E, Samsei and CUDDiE on the bill.",photos:[]}];
