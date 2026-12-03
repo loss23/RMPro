@@ -18,7 +18,13 @@ window.RMP_CONFIG = {
   youtube: {
     channel: "https://www.youtube.com/@rrmediapro",
     channelId: "UCYbY9VeyPMBg4IEd0el3-tQ",
-    videos: []
+    videos: [],
+    // Productions listed under the TV. With no "link" a card says "Video coming soon"; add a link (YouTube or any
+    // https page) once the video is online and the card gets a Watch button.
+    productions: [
+      { title: "Fall Ball Fest", note: "Filmed November 2026.", link: "" },
+      { title: "The Electric Belle", note: "Filmed November 2026.", link: "" }
+    ]
   },
   spotify: [
     // Paste share links (track, album, playlist, artist, episode or show):

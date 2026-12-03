@@ -169,3 +169,25 @@ function animate(t) {
 }
 if (calm) { sky.draw(0, { still: true }); addEventListener("resize", () => sky.draw(0, { still: true })); }
 else requestAnimationFrame(animate);
+
+/* Productions listed under the TV (config.js: youtube.productions). */
+(function () {
+  const items = (tvSettings.productions || []).filter(p => p && p.title);
+  if (!items.length) return;
+  const list = $("prodList");
+  items.forEach(p => {
+    const card = document.createElement("article"); card.className = "prod";
+    const h = document.createElement("h3"); h.textContent = p.title;
+    const note = document.createElement("p"); note.textContent = p.note || "";
+    card.append(h, note);
+    if (/^https:\/\//.test(p.link || "")) {
+      const a = document.createElement("a"); a.className = "btn"; a.href = p.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Watch";
+      card.append(a);
+    } else {
+      const s = document.createElement("span"); s.className = "soon"; s.textContent = "Video coming soon";
+      card.append(s);
+    }
+    list.append(card);
+  });
+  $("productions").hidden = false;
+})();

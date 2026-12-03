@@ -66,3 +66,12 @@
 /* Keep the heading on one line, and no sparkle beside the video title. */
 .tv-head h1 em{display:inline}
 .remote h2::after{content:none}
+
+/* ---------- more from RMP ---------- */
+.productions{padding-block:40px 0}
+.productions h2{font-size:2rem;margin-bottom:18px}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.prod{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;border-radius:18px;background:var(--glass),#100e1be0;border:1px solid var(--line)}
+.prod h3{font:800 1.3rem/1.2 var(--display);text-transform:none;overflow-wrap:anywhere}
+.prod p{margin:0;color:var(--muted)}
+.prod .soon{padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:#ff8a3d;font-weight:600;font-size:.85rem}
