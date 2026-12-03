@@ -20,7 +20,7 @@ const artists = [
    headline: one line about why they're in the spotlight.
    release: { title, link } - a Spotify link shows a player; any other https link shows a button.
    video: a YouTube video link. */
-const spotlight = { artist: "CUDDiE", headline: "", release: { title: "", link: "" }, video: "" };
+const spotlight = { artist: "CUDDiE", headline: "", release: { title: "", link: "" }, video: "https://www.youtube.com/watch?v=kvTYGe_o4LE" };
 
 /* featured: true gives a larger, highlighted card listed first.
    Optional: handle, url (their Instagram), role (a short line) and photo (use only images you have permission to use). */
