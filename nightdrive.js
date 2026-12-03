@@ -13,7 +13,7 @@
   const names = new Set(["RMP", "Remunerative Media Productions", ...(typeof artists !== "undefined" ? artists.map(a => a.name) : []), ...(nd.alsoShow || [])].map(key));
   const ids = new Set(nd.artistIds || []);
   // RMP shows: tagged with the RMP group by a Nightdrive admin, or matched by artist id or name
-  const isRmpShow = s => nd.showAll || (Array.isArray(s.groups) && s.groups.indexOf(nd.group || "rmp") > -1)
+  const isRmpShow = s => nd.showAll || s.hostGroup === (nd.group || "rmp") || (Array.isArray(s.groups) && s.groups.indexOf(nd.group || "rmp") > -1)
     || (ids.size ? ids.has(s.artistId) : names.has(key(s.artistName)));
 
   const value = v => v == null ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue)
@@ -48,7 +48,8 @@
     if (left !== 0) actions.append(externalLink(s.price ? "Get tickets" : "RSVP free", ticketHref(s), "btn"));
     const where = [s.venue, s.address].filter(Boolean).join(", ");
     actions.append(externalLink("Get directions", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(where), left === 0 ? "btn" : "btn ghost"));
-    info.append(el("p", s.artistName, "nd-artist"), el("h3", s.title));
+    // a show hosted by a group (like RMP) is billed under the group's name
+    info.append(el("p", s.hostName || s.artistName, "nd-artist"), el("h3", s.title));
     if (s.desc) info.append(el("p", s.desc, "sub"));
     info.append(countdown({ starts: start.toISOString(), ends: new Date(start.getTime() + 4 * 3600e3).toISOString() }));
     info.append(factList([["When", start.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }), start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })], ["Where", s.venue, s.address]]), tags, actions);
