@@ -18,7 +18,8 @@
 
   const value = v => v == null ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue)
     : "doubleValue" in v ? v.doubleValue : "timestampValue" in v ? v.timestampValue : "booleanValue" in v ? v.booleanValue
-    : "arrayValue" in v ? (v.arrayValue.values || []).map(value) : null;
+    : "arrayValue" in v ? (v.arrayValue.values || []).map(value)
+    : "mapValue" in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, value(x)])) : null;
   const url = "https://firestore.googleapis.com/v1/projects/" + nd.projectId + "/databases/(default)/documents:runQuery" + (nd.apiKey ? "?key=" + encodeURIComponent(nd.apiKey) : "");
   const body = { structuredQuery: {
     from: [{ collectionId: "shows" }],
@@ -82,6 +83,53 @@
     const flash = $("flash");
     if (flash) flash.hidden = true; // the banner replaces the small "Next show" link
   }
+
+  // ---------- merch from RMP's group page on Nightdrive ----------
+  // The group's Shopify store (if connected there) feeds the Shopify grid and cart; items listed on Nightdrive
+  // for the group show as cards that open the group page to buy. config.js shopify, if filled in, wins.
+  const docsBase = "https://firestore.googleapis.com/v1/projects/" + nd.projectId + "/databases/(default)/documents";
+  const keyQ = nd.apiKey ? "?key=" + encodeURIComponent(nd.apiKey) : "";
+  const groupId = nd.group || "rmp", groupHref = site + "#/group/" + groupId;
+  function merchCard(m) {
+    const c = el("div", "", "card nd-merch");
+    if (m.photoURL && /^(https:\/\/|data:image\/)/.test(m.photoURL)) { const i = el("img", "", "shot"); i.src = m.photoURL; i.alt = m.name; i.loading = "lazy"; c.append(i); }
+    else c.append(el("div", m.name.slice(0, 1), "art nd-initial"));
+    c.append(el("h3", m.name), el("p", money(m.price)));
+    if (m.sizes && m.sizes.length) c.append(el("p", "Sizes: " + m.sizes.join(", "), "sub"));
+    const out = m.stock != null && Number(m.stock) <= 0;
+    c.append(out ? Object.assign(el("button", "Sold out"), { disabled: true }) : externalLink("Buy on Nightdrive", groupHref, "btn"));
+    return c;
+  }
+  Promise.all([
+    fetch(docsBase + "/groups/" + groupId + keyQ).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "merch" }], where: { fieldFilter: { field: { fieldPath: "groupId" }, op: "EQUAL", value: { stringValue: groupId } } }, limit: 48 } }) })
+      .then(r => r.ok ? r.json() : []).catch(() => []),
+  ]).then(([g, rows]) => {
+    const group = g && g.fields ? Object.fromEntries(Object.entries(g.fields).map(([k, x]) => [k, value(x)])) : {};
+    const shop = group.shopify || {};
+    const own = ((window.RMP_CONFIG || {}).shopify || {}).domain;
+    const usingShop = !own && shop.domain && shop.token && window.RMPShop;
+    if (usingShop) window.RMPShop.start({ domain: shop.domain, publicToken: shop.token, collection: shop.collection || "" });
+    const items = (rows || []).filter(r => r.document).map(r => {
+      const f = r.document.fields || {}, o = { id: r.document.name.split("/").pop() };
+      for (const k in f) o[k] = value(f[k]);
+      return o;
+    }).filter(m => m.active !== false && m.name);
+    if (!items.length) return;
+    const list = $("merchList"), note = $("merchNote");
+    if (usingShop || own) {
+      // Shopify products fill the main grid; Nightdrive items get their own row underneath
+      const extra = el("div", "", "grid nd-merchgrid");
+      extra.setAttribute("aria-label", "More merch on Nightdrive");
+      items.forEach(m => extra.append(merchCard(m)));
+      list.after(extra);
+    } else {
+      list.textContent = "";
+      items.forEach(m => list.append(merchCard(m)));
+      note.textContent = "Checkout is on Nightdrive, RMP’s ticket and merch app.";
+    }
+  });
 
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then(r => r.ok ? r.json() : Promise.reject(new Error("Nightdrive returned " + r.status)))

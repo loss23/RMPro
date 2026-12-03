@@ -1,9 +1,9 @@
-/* Shopify Storefront API: product grid, cart, hand-off to Shopify checkout. */
+/* Shopify Storefront API: product grid, cart, hand-off to Shopify checkout.
+   The store comes from config.js (shopify), or, when that's blank, from RMP's group page on Nightdrive:
+   nightdrive.js calls window.RMPShop.start() with the store connected there. */
 (function () {
-  const cfg = (window.RMP_CONFIG || {}).shopify || {};
   const $ = id => document.getElementById(id);
   const grid = $("merchList"), note = $("merchNote"), panel = $("cart"), linesBox = $("cartLines"), msg = $("cartMsg");
-  const domain = String(cfg.domain || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   function make(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   function placeholders(text) {
     note.textContent = text; grid.textContent = "";
@@ -20,6 +20,14 @@
       c.append(art, make("h3", name), make("p", "Price to be announced"), b); grid.append(c);
     });
   }
+  window.RMPShop = { start, placeholders, started: false };
+  const own = (window.RMP_CONFIG || {}).shopify || {};
+  if (String(own.domain || "").trim()) start(own);
+  else placeholders("The online store is not open yet.");
+
+  function start(cfg) {
+  window.RMPShop.started = true;
+  const domain = String(cfg.domain || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   if (!domain) return placeholders("The online store is not open yet.");
   if (!/^[a-z0-9-]+\.myshopify\.com$/i.test(domain)) return placeholders("The store address is not set up correctly. Check config.js.");
   if (/^(shpat_|shpss_|shpca_|shppa_)/.test(cfg.publicToken || "")) return placeholders("The store is unavailable right now.");
@@ -114,4 +122,5 @@
       catch (e) { console.error(e); }
     }
   })();
+  }
 })();
